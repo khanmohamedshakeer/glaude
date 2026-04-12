@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glaude</title>
+    <!-- Suppress Favicon 404 Error -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤖</text></svg>">
+    <!-- Use inter font for a modern ChatGPT/WhatsApp look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Onboarding Flow -->
+    <div id="onboarding-overlay" class="onboarding-overlay hidden">
+        <!-- Step 1 -->
+        <div class="onboarding-card" id="onboard-step1">
+            <h2>Welcome 😊</h2>
+            <p>To get started, what’s your name?</p>
+            <input type="text" id="onboard-name-input" placeholder="Your name..." autocomplete="off">
+            <button id="onboard-next-btn" class="action-btn" disabled>Continue</button>
+        </div>
+        <!-- Step 2: Hobbies -->
+        <div class="onboarding-card hidden" id="onboard-step2">
+            <h2>Hey <span id="onboard-greeting-name">there</span>! 👋</h2>
+            <p>What do you enjoy doing?</p>
+            <div class="hobbies-options" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px;">
+                <button class="hobby-btn" data-hobby="music">Music 🎧</button>
+                <button class="hobby-btn" data-hobby="sports">Sports ⚽</button>
+                <button class="hobby-btn" data-hobby="reading">Reading 📚</button>
+                <button class="hobby-btn" data-hobby="gaming">Gaming 🎮</button>
+                <button class="hobby-btn" data-hobby="gym">Gym 🏋️</button>
+                <button class="hobby-btn" data-hobby="movies">Movies 🍿</button>
+                <button class="hobby-btn" data-hobby="coding">Coding 💻</button>
+                <button class="hobby-btn" data-hobby="travel">Travel ✈️</button>
+                <button class="hobby-btn" data-hobby="art">Art 🎨</button>
+                <button class="hobby-btn" data-hobby="socializing">Socializing 🗣️</button>
+            </div>
+            <button id="hobbies-next-btn" class="action-btn">Continue</button>
+        </div>
+        <!-- Step 3: Mood -->
+        <div class="onboarding-card hidden" id="onboard-step3">
+            <h2>Just one more thing...</h2>
+            <p>How are you feeling today?</p>
+            <div class="mood-options">
+                <button class="mood-btn" data-mood="good">Good 🙂</button>
+                <button class="mood-btn" data-mood="okay">Okay 😐</button>
+                <button class="mood-btn" data-mood="sad">Not Great 😟</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-container hidden" id="main-chat-ui">
+        <!-- Top Bar -->
+        <header class="chat-header">
+            <div class="profile-pic">
+                <span>🤖</span>
+            </div>
+            <div class="header-info" style="flex: 1;">
+                <h1>Glaude</h1>
+                <p class="status"><span class="status-dot"></span> Online</p>
+            </div>
+            <button id="reset-onboard-btn">Start Over</button>
+            <button id="hamburger-btn" class="icon-btn">
+                <span>☰</span>
+            </button>
+        </header>
+
+        <!-- Sidebar / Drawer -->
+        <div id="side-drawer" class="side-drawer">
+            <div class="drawer-header">
+                <h3>Menu</h3>
+                <button id="close-drawer-btn" class="icon-btn">✕</button>
+            </div>
+            <div class="drawer-content">
+                <section class="drawer-section">
+                    <h4>🔹 Quick Actions</h4>
+                    <div class="menu-quick-actions">
+                        <button class="menu-action-btn" onclick="sendQuickAction('🧘 Listener')">🧘 Listener</button>
+                        <button class="menu-action-btn" onclick="sendQuickAction('🎯 Coach')">🎯 Coach</button>
+                        <button class="menu-action-btn" onclick="sendQuickAction('🔥 Motivate')">🔥 Motivate</button>
+                        <button class="menu-action-btn" onclick="sendQuickAction('🧠 CBT Exercise')">🧠 CBT Exercise</button>
+                    </div>
+                </section>
+
+                <section class="drawer-section" id="mood-insight-section">
+                    <h4>🔹 Mood Insight</h4>
+                    <div class="insight-content" id="menu-mood-insight">
+                        <p>Start chatting to see insights here...</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+        <div id="drawer-overlay" class="drawer-overlay"></div>
+
+        <!-- Quick Actions (Visible at start) -->
+        <div id="initial-actions" class="initial-actions">
+            <button class="big-action-btn" onclick="sendQuickAction('🧘 Listener')">
+                <span class="emoji">🧘</span>
+                <span class="label">Listener</span>
+            </button>
+            <button class="big-action-btn" onclick="sendQuickAction('🎯 Coach')">
+                <span class="emoji">🎯</span>
+                <span class="label">Coach</span>
+            </button>
+            <button class="big-action-btn" onclick="sendQuickAction('🔥 Motivate')">
+                <span class="emoji">🔥</span>
+                <span class="label">Motivate</span>
+            </button>
+            <button class="big-action-btn" onclick="sendQuickAction('🧠 CBT Exercise')">
+                <span class="emoji">🧠</span>
+                <span class="label">CBT Exercise</span>
+            </button>
+        </div>
+
+        <!-- Chat Area -->
+        <main class="chat-messages" id="chat-messages">
+            <!-- Initial Greeting injected by JS -->
+        </main>
+
+        <!-- Input Area -->
+        <footer class="chat-input-area">
+            <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off">
+            <button id="send-btn" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </footer>
+    </div>
+
+    <!-- Clean detached JS logic -->
+    <script src="script.js"></script>
+</body>
+</html>
